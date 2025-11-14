@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import './APP.css';
 
 class Calculator extends Component {
     constructor(props) {
@@ -42,6 +43,38 @@ class Calculator extends Component {
         }
     };
 
+    calculate = (first, second, operator) => {
+        const a = parseFloat(first);
+        const b = parseFloat(second);
+
+        if (operator === '+') return a + b;
+        if (operator === '-') return a - b;
+        if (operator === '*') return a * b;
+        if (operator === '/') return b === 0 ? 'Error' : a / b;
+
+        return second;
+    };
+
+    handleOperator = (nextOperator) => {
+        const { firstValue, displayValue, operator } = this.state;
+        const inputValue = parseFloat(displayValue);
+
+        if (firstValue == null) {
+            this.setState({ firstValue: inputValue });
+        } else if (operator) {
+            const result = this.calculate(firstValue, inputValue, operator);
+            this.setState({
+                firstValue: result === 'Error' ? null : result,
+                displayValue: String(result)
+            });
+        }
+
+        this.setState({
+            waitingForSecondValue: true,
+            operator: nextOperator === '=' ? null : nextOperator
+        });
+    };
+
     clearDisplay = () => {
         this.setState({
             displayValue: '0',
@@ -55,19 +88,32 @@ class Calculator extends Component {
         const { displayValue } = this.state;
 
         return (
-            <div>
-                <div>{displayValue}</div>
-                <button onClick={() => this.inputDigit(7)}>7</button>
-                <button onClick={() => this.inputDigit(8)}>8</button>
-                <button onClick={() => this.inputDigit(9)}>9</button>
-                <button onClick={() => this.inputDigit(4)}>4</button>
-                <button onClick={() => this.inputDigit(5)}>5</button>
-                <button onClick={() => this.inputDigit(6)}>6</button>
-                <button onClick={() => this.inputDigit(1)}>1</button>
-                <button onClick={() => this.inputDigit(2)}>2</button>
-                <button onClick={() => this.inputDigit(3)}>3</button>
-                <button onClick={this.inputDecimal}>.</button>
-                <button onClick={this.clearDisplay}>AC</button>
+            <div className="calculator">
+                <div className="display" data-testid="display">{displayValue}</div>
+
+                <div className="keys">
+                    <button className="button" onClick={() => this.inputDigit(7)}>7</button>
+                    <button className="button" onClick={() => this.inputDigit(8)}>8</button>
+                    <button className="button" onClick={() => this.inputDigit(9)}>9</button>
+                    <button className="button operator" onClick={() => this.handleOperator('/')}>÷</button>
+
+                    <button className="button" onClick={() => this.inputDigit(4)}>4</button>
+                    <button className="button" onClick={() => this.inputDigit(5)}>5</button>
+                    <button className="button" onClick={() => this.inputDigit(6)}>6</button>
+                    <button className="button operator" onClick={() => this.handleOperator('*')}>×</button>
+
+                    <button className="button" onClick={() => this.inputDigit(1)}>1</button>
+                    <button className="button" onClick={() => this.inputDigit(2)}>2</button>
+                    <button className="button" onClick={() => this.inputDigit(3)}>3</button>
+                    <button className="button operator" onClick={() => this.handleOperator('-')}>−</button>
+
+                    <button className="button" onClick={() => this.inputDigit(0)}>0</button>
+                    <button className="button" onClick={this.inputDecimal}>.</button>
+                    <button className="button" onClick={this.clearDisplay}>AC</button>
+                    <button className="button operator" onClick={() => this.handleOperator('+')}>+</button>
+
+                    <button className="button equals" onClick={() => this.handleOperator('=')}>=</button>
+                </div>
             </div>
         );
     }
